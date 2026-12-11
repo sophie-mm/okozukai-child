@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5a623">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="おこづかい[子]">
+<meta name="description" content="もらったお金と使ったお金を記録して、いま持ってるお金と、ほしいものまであといくらか分かる子ども向けおこづかい帳。">
+<title>お小遣いアプリ[子供側]</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="assets/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff7e0; --card:#fffdf5; --ink:#4a3a1a; --sub:#97835e;
+  --sun:#f5a623; --sun-dark:#d98a0b; --sun-soft:#fdeecb;
+  --green:#2fae6e; --green-dark:#228a56; --green-soft:#dcf3e6;
+  --coral:#f06a5a; --coral-dark:#d14e3e; --coral-soft:#fde4df;
+  --sky:#3d9bd6; --sky-soft:#dff0fa;
+  --line:#f0dfae; --shadow:0 4px 18px rgba(190,130,20,.14); --radius:22px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#26200f; --card:#332b16; --ink:#f8eed2; --sub:#c4ab7c;
+    --sun:#f7bc4f; --sun-dark:#f9cd7d; --sun-soft:#4a3a15;
+    --green:#5cc98f; --green-dark:#7fd8ab; --green-soft:#1e4030;
+    --coral:#f58a7c; --coral-dark:#f8a89b; --coral-soft:#4c2a24;
+    --sky:#7cc2ea; --sky-soft:#22404f;
+    --line:#54431f; --shadow:0 4px 18px rgba(0,0,0,.42); }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--bg); color:var(--ink); font-size:17px; line-height:1.55;
+  font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;
+  background-image:radial-gradient(var(--line) 1.6px, transparent 1.7px);
+  background-size:26px 26px;
+  padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));}
+.wrap{max-width:480px; margin:0 auto; padding:14px 14px 40px}
+h1,h2,.maru{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif}
+button{font-family:inherit; cursor:pointer; color:inherit}
+button,select,input,textarea{min-height:44px}
+:focus-visible{outline:3px solid var(--sky); outline-offset:2px}
+
+header{display:flex; align-items:center; gap:12px; padding:4px 2px 12px}
+header img{width:56px; height:56px; border-radius:16px; box-shadow:var(--shadow)}
+header h1{margin:0; font-size:24px; font-weight:900; letter-spacing:.02em}
+header p{margin:0; color:var(--sub); font-size:13.5px; font-weight:700}
+
+.card{background:var(--card); border:2px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:18px 16px; margin-bottom:16px}
+.card h2{margin:0 0 12px; font-size:20px; font-weight:900; display:flex; align-items:center; gap:8px}
+.card h2 .spacer{flex:1}
+
+.balance{text-align:center; padding:22px 16px 16px;
+  background:linear-gradient(180deg, var(--sun-soft), var(--card) 78%)}
+.balance .label{font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:18px; color:var(--sun-dark)}
+.balance .num{font-family:"Zen Maru Gothic",sans-serif; font-weight:900; line-height:1.1;
+  font-size:clamp(44px,13vw,62px); margin:2px 0 4px; word-break:break-all}
+.balance .num .yen{font-size:.48em; margin-left:4px}
+.balance .num.minus{color:var(--coral-dark)}
+.balance .totals{display:flex; gap:10px; margin-top:12px}
+.balance .totals>div{flex:1; border-radius:16px; padding:9px 6px; font-weight:700; font-size:14px}
+.balance .totals .tin{background:var(--green-soft); color:var(--green-dark)}
+.balance .totals .tout{background:var(--coral-soft); color:var(--coral-dark)}
+.balance .totals b{display:block; font-family:"Zen Maru Gothic",sans-serif; font-size:19px; font-weight:900}
+.initial-btn{margin-top:12px; background:none; border:none; color:var(--sub);
+  font-size:14px; font-weight:700; padding:8px 12px; border-radius:999px; text-decoration:underline dotted}
+.initial-btn:active{background:var(--sun-soft)}
+
+.big-actions{display:flex; gap:12px; margin-bottom:16px}
+.big-btn{flex:1; border:none; border-radius:24px; padding:18px 8px 16px; color:#fff;
+  font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:23px; line-height:1.25;
+  box-shadow:0 6px 0 rgba(0,0,0,.18); transition:transform .06s, box-shadow .06s}
+.big-btn small{display:block; font-size:13.5px; font-weight:700; opacity:.92; margin-top:2px}
+.big-btn:active{transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.big-btn.in{background:var(--green)}
+.big-btn.out{background:var(--coral)}
+
+.add-btn{border:2px dashed var(--sun); background:var(--sun-soft); color:var(--sun-dark);
+  border-radius:999px; font-family:"Zen Maru Gothic",sans-serif; font-weight:900;
+  font-size:15px; padding:7px 16px}
+.add-btn:active{transform:scale(.97)}
+
+.goal{border:2px solid var(--line); border-radius:18px; padding:14px; margin-bottom:12px;
+  background:var(--card); width:100%; text-align:left; display:block}
+.goal:last-child{margin-bottom:0}
+.goal .g-top{display:flex; align-items:baseline; gap:8px}
+.goal .g-name{font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:19px; flex:1; word-break:break-word}
+.goal .g-target{color:var(--sub); font-weight:700; font-size:14.5px; white-space:nowrap}
+.goal .bar{display:block; height:18px; border-radius:999px; background:var(--sun-soft); overflow:hidden; margin:10px 0 8px;
+  border:1.5px solid var(--line)}
+.goal .bar>i{display:block; height:100%; border-radius:999px; min-width:0;
+  background:repeating-linear-gradient(45deg, var(--sun) 0 12px, #ffc44d 12px 24px);
+  transition:width .5s ease}
+.goal.done .bar>i{background:repeating-linear-gradient(45deg, var(--green) 0 12px, #54c98a 12px 24px)}
+.goal .g-msg{font-weight:900; font-family:"Zen Maru Gothic",sans-serif; font-size:17px}
+.goal .g-msg .rest{color:var(--sun-dark); font-size:20px}
+.goal.done .g-msg{color:var(--green-dark)}
+.goal .g-pct{float:right; color:var(--sub); font-size:13.5px; font-weight:700}
+
+.empty{width:100%; border:2px dashed var(--line); background:none; border-radius:18px;
+  padding:22px 14px; color:var(--sub); font-weight:700; font-size:16px; text-align:center; line-height:1.7}
+.empty b{color:var(--sun-dark)}
+
+.tabs{display:flex; background:var(--sun-soft); border-radius:999px; padding:4px; margin-bottom:12px}
+.tabs button{flex:1; border:none; background:none; border-radius:999px; padding:9px 4px;
+  font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:16px; color:var(--sub)}
+.tabs button[aria-selected="true"]{background:var(--card); color:var(--ink); box-shadow:0 2px 8px rgba(150,100,20,.18)}
+
+.rec{display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+  border:none; border-bottom:1.5px solid var(--line); background:none; padding:12px 2px}
+.rec:last-child{border-bottom:none}
+.rec .badge{flex:none; width:46px; height:46px; border-radius:50%; display:flex;
+  align-items:center; justify-content:center; font-family:"Zen Maru Gothic",sans-serif;
+  font-weight:900; font-size:20px}
+.rec.in .badge{background:var(--green-soft); color:var(--green-dark)}
+.rec.out .badge{background:var(--coral-soft); color:var(--coral-dark)}
+.rec .r-main{flex:1; min-width:0}
+.rec .r-title{font-weight:700; font-size:16.5px; word-break:break-word}
+.rec .r-sub{color:var(--sub); font-size:13.5px; word-break:break-word}
+.rec .r-amt{font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:19px; white-space:nowrap}
+.rec.in .r-amt{color:var(--green-dark)}
+.rec.out .r-amt{color:var(--coral-dark)}
+
+.month{display:flex; align-items:center; gap:10px; padding:11px 2px; border-bottom:1.5px solid var(--line)}
+.month:last-child{border-bottom:none}
+.month .m-name{font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:16.5px; min-width:92px}
+.month .m-vals{flex:1; font-size:14.5px; font-weight:700; text-align:right; line-height:1.5}
+.month .m-in{color:var(--green-dark)} .month .m-out{color:var(--coral-dark)}
+.month .m-net{color:var(--sub); font-size:13px}
+
+.data-btns{display:flex; gap:10px; margin-bottom:12px}
+.data-btn{flex:1; border:2px solid var(--sky); background:var(--sky-soft); color:var(--ink);
+  border-radius:16px; padding:12px 6px; font-family:"Zen Maru Gothic",sans-serif;
+  font-weight:900; font-size:16px; line-height:1.35}
+.data-btn small{display:block; font-size:12.5px; color:var(--sub); font-weight:700}
+.note{color:var(--sub); font-size:13.5px; line-height:1.75; margin:0}
+.note b{color:var(--ink)}
+.guide{background:var(--sky-soft); border-radius:16px; padding:14px; margin-top:14px}
+.guide h3{margin:0 0 6px; font-family:"Zen Maru Gothic",sans-serif; font-size:16.5px; font-weight:900}
+.guide p{margin:0; font-size:14.5px; line-height:1.8}
+.confirm-box{background:var(--coral-soft); border:2px solid var(--coral); border-radius:16px;
+  padding:14px; margin-bottom:12px; font-weight:700; font-size:15px}
+.confirm-box .row{display:flex; gap:10px; margin-top:10px}
+.confirm-box button{flex:1; border-radius:14px; border:none; padding:12px;
+  font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:16px}
+.confirm-box .yes{background:var(--coral); color:#fff}
+.confirm-box .no{background:var(--card); color:var(--ink); border:2px solid var(--line)}
+
+footer{text-align:center; color:var(--sub); font-size:13px; font-weight:700; padding:6px 0 2px; line-height:1.8}
+
+/* bottom sheet */
+.overlay{position:fixed; inset:0; background:rgba(60,40,5,.45); z-index:50;
+  display:flex; align-items:flex-end; justify-content:center}
+.sheet{background:var(--card); width:100%; max-width:480px; max-height:92dvh; overflow-y:auto;
+  border-radius:28px 28px 0 0; padding:10px 20px calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  animation:slideUp .22s ease}
+@keyframes slideUp{from{transform:translateY(40px); opacity:.4} to{transform:none; opacity:1}}
+.sheet .grip{width:52px; height:6px; border-radius:999px; background:var(--line); margin:4px auto 14px}
+.sheet h2{margin:0 0 16px; font-size:23px; font-weight:900; text-align:center}
+.sheet label{display:block; font-family:"Zen Maru Gothic",sans-serif; font-weight:900;
+  font-size:16px; margin:14px 0 6px}
+.sheet input[type="text"], .sheet input[type="date"], .sheet select, .sheet textarea{
+  width:100%; border:2px solid var(--line); border-radius:16px; background:var(--bg);
+  color:var(--ink); font-size:18px; padding:12px 14px; font-family:inherit}
+.sheet textarea{min-height:64px; resize:vertical}
+.sheet .amount-wrap{display:flex; align-items:center; gap:8px}
+.sheet .amount-wrap input{flex:1; font-family:"Zen Maru Gothic",sans-serif; font-weight:900;
+  font-size:28px; text-align:right; padding:10px 14px}
+.sheet .amount-wrap .yen{font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:22px}
+.sheet .err{color:var(--coral-dark); font-weight:900; text-align:center; min-height:24px; margin-top:12px}
+.sheet .save{width:100%; border:none; border-radius:20px; padding:17px; margin-top:8px;
+  font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:21px; color:#fff;
+  box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.sheet .save:active{transform:translateY(3px); box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.sheet .save.in{background:var(--green)} .sheet .save.out{background:var(--coral)}
+.sheet .save.sun{background:var(--sun)}
+.sheet .sub-row{display:flex; gap:10px; margin-top:12px}
+.sheet .cancel{flex:1; border:2px solid var(--line); background:none; border-radius:16px;
+  padding:13px; font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:16px}
+.sheet .del{flex:1; border:2px solid var(--coral); background:none; color:var(--coral-dark);
+  border-radius:16px; padding:13px; font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:16px}
+.sheet .del.armed{background:var(--coral); color:#fff}
+
+.toast{position:fixed; left:50%; bottom:calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  transform:translateX(-50%); background:var(--ink); color:var(--bg); z-index:80;
+  font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:16px;
+  padding:13px 24px; border-radius:999px; box-shadow:0 8px 24px rgba(0,0,0,.3);
+  max-width:92vw; text-align:center; animation:toastIn .25s ease}
+@keyframes toastIn{from{transform:translate(-50%,16px); opacity:0} to{transform:translate(-50%,0); opacity:1}}
+.confetti{position:fixed; top:-14px; z-index:90; width:11px; height:16px; border-radius:3px;
+  pointer-events:none; animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(108dvh) rotate(720deg); opacity:.7}}
+@media (prefers-reduced-motion: reduce){
+  .sheet,.toast{animation:none} .goal .bar>i{transition:none} html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="assets/coin.webp" alt="羽の生えた円コインから財布へ矢印が向かう絵">
+    <div>
+      <h1>おこづかい ちょう</h1>
+      <p>もらった・つかったを きろくしよう</p>
+    </div>
+  </header>
+
+  <section class="card balance" aria-label="いま持ってるお金">
+    <div class="label">いま もってる おかね</div>
+    <div class="num" id="balanceNum">0<span class="yen">円</span></div>
+    <div class="totals">
+      <div class="tin">もらった ごうけい<b id="totalIn">0円</b></div>
+      <div class="tout">つかった ごうけい<b id="totalOut">0円</b></div>
+    </div>
+    <button type="button" class="initial-btn" id="initialBtn">さいしょに もってた おかね：0円（かえる）</button>
+  </section>
+
+  <div class="big-actions">
+    <button type="button" class="big-btn in" id="addInBtn">＋ もらった！<small>おこづかい・おとしだま</small></button>
+    <button type="button" class="big-btn out" id="addOutBtn">－ つかった！<small>かったもの・あそび</small></button>
+  </div>
+
+  <section class="card" aria-label="ほしいもの">
+    <h2>ほしいもの<span class="spacer"></span>
+      <button type="button" class="add-btn" id="addGoalBtn">＋ ふやす</button></h2>
+    <div id="goalsList"></div>
+  </section>
+
+  <section class="card" aria-label="きろく">
+    <h2>きろく</h2>
+    <div class="tabs" role="tablist" aria-label="きろくの しぼりこみ">
+      <button type="button" role="tab" data-filter="all" aria-selected="true">ぜんぶ</button>
+      <button type="button" role="tab" data-filter="in" aria-selected="false">もらった</button>
+      <button type="button" role="tab" data-filter="out" aria-selected="false">つかった</button>
+    </div>
+    <div id="recordsList"></div>
+  </section>
+
+  <section class="card" aria-label="つきごとのまとめ">
+    <h2>つきごとの まとめ</h2>
+    <div id="monthsList"></div>
+  </section>
+
+  <section class="card" aria-label="データ">
+    <h2>データ</h2>
+    <div id="importConfirm"></div>
+    <div class="data-btns">
+      <button type="button" class="data-btn" id="exportBtn">書き出し<small>ファイルに ほぞん</small></button>
+      <button type="button" class="data-btn" id="importBtn">読み込み<small>ファイルから もどす</small></button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <p class="note">きろくは<b>この端末（スマホ）の中だけ</b>に保存されます。機種変更のときは、書き出したファイルを新しい端末で読み込んでください。ブラウザのデータを消すと記録も消えてしまうので、ときどき書き出しておくと安心です。</p>
+    <div class="guide" id="homeGuide" hidden>
+      <h3>ホーム画面に おくと べんりだよ</h3>
+      <p id="homeGuideText"></p>
+    </div>
+  </section>
+
+  <footer>お小遣いアプリ[子供側]<br>きろくは この端末の なかだけに のこります</footer>
+</div>
+
+<div id="sheetRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+"use strict";
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function(){}); }
+var LS_KEY = "okozukai-child-v1";
+var KINDS = ["おこづかい", "おとしだま", "おいわい", "おてつだいの ごほうび", "そのほか"];
+var state = load();
+var filter = "all";
+
+function defaultData(){ return { initial: 0, records: [], goals: [] }; }
+function sanitizeData(d){
+  var out = defaultData();
+  if (!d || typeof d !== "object") return out;
+  var init = Math.floor(Number(d.initial));
+  out.initial = isFinite(init) && init > 0 ? init : 0;
+  if (Array.isArray(d.records)){
+    d.records.forEach(function(r){
+      if (!r || typeof r !== "object") return;
+      var amt = Math.floor(Number(r.amount));
+      if (!isFinite(amt) || amt <= 0) return;
+      if (r.type !== "in" && r.type !== "out") return;
+      out.records.push({
+        id: String(r.id || uid()), type: r.type,
+        kind: KINDS.indexOf(r.kind) >= 0 ? r.kind : "そのほか",
+        giver: String(r.giver || "").slice(0, 60),
+        name: String(r.name || "").slice(0, 80),
+        amount: amt,
+        date: /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? r.date : todayStr(),
+        memo: String(r.memo || "").slice(0, 200),
+        created: Number(r.created) || 0
+      });
+    });
+  }
+  if (Array.isArray(d.goals)){
+    d.goals.forEach(function(g){
+      if (!g || typeof g !== "object") return;
+      var amt = Math.floor(Number(g.amount));
+      if (!isFinite(amt) || amt <= 0 || !String(g.name || "").trim()) return;
+      out.goals.push({ id: String(g.id || uid()),
+        name: String(g.name).slice(0, 80), amount: amt,
+        created: Number(g.created) || 0 });
+    });
+  }
+  return out;
+}
+function load(){
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    if (raw) return sanitizeData(JSON.parse(raw));
+  } catch (e) {}
+  return defaultData();
+}
+function save(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+function pad(n){ return (n < 10 ? "0" : "") + n; }
+function fmt(n){ return Number(n).toLocaleString("ja-JP"); }
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function totals(){
+  var tin = 0, tout = 0;
+  state.records.forEach(function(r){ if (r.type === "in") tin += r.amount; else tout += r.amount; });
+  return { tin: tin, tout: tout, balance: state.initial + tin - tout };
+}
+function $(id){ return document.getElementById(id); }
+
+function render(){
+  var t = totals();
+  var bal = $("balanceNum");
+  bal.innerHTML = fmt(t.balance) + '<span class="yen">円</span>';
+  bal.classList.toggle("minus", t.balance < 0);
+  $("totalIn").textContent = fmt(t.tin) + "円";
+  $("totalOut").textContent = fmt(t.tout) + "円";
+  $("initialBtn").textContent = "さいしょに もってた おかね：" + fmt(state.initial) + "円（かえる）";
+  renderGoals(t.balance);
+  renderRecords();
+  renderMonths();
+}
+
+function renderGoals(balance){
+  var box = $("goalsList");
+  if (!state.goals.length){
+    box.innerHTML = '<button type="button" class="empty" id="emptyGoal">ほしいものを きめると、<br><b>あと いくら</b>で かえるか わかるよ。<br>ここを おして ふやそう！</button>';
+    $("emptyGoal").addEventListener("click", function(){ openSheet("goal", null); });
+    return;
+  }
+  box.innerHTML = state.goals.map(function(g){
+    var rest = g.amount - balance;
+    var pct = g.amount > 0 ? Math.max(0, Math.min(100, Math.floor(balance / g.amount * 100))) : 0;
+    var done = rest <= 0;
+    var msg = done
+      ? "やったね！ たまったよ！"
+      : 'あと <span class="rest">' + fmt(rest) + "円</span> で かえるよ";
+    return '<button type="button" class="goal' + (done ? " done" : "") + '" data-goal="' + esc(g.id) + '">' +
+      '<span class="g-top"><span class="g-name">' + esc(g.name) + '</span>' +
+      '<span class="g-target">' + fmt(g.amount) + '円</span></span>' +
+      '<span class="bar"><i style="width:' + pct + '%"></i></span>' +
+      '<span class="g-msg">' + msg + '</span><span class="g-pct">' + pct + "%</span></button>";
+  }).join("");
+  Array.prototype.forEach.call(box.querySelectorAll("[data-goal]"), function(el){
+    el.addEventListener("click", function(){ openSheet("goal", el.getAttribute("data-goal")); });
+  });
+}
+
+function recTitle(r){
+  if (r.type === "in") return r.kind + (r.giver ? "（" + r.giver + "から）" : "");
+  return r.name || "つかった";
+}
+function dateLabel(ds){
+  var p = ds.split("-");
+  var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  var youbi = "日月火水木金土"[d.getDay()];
+  var year = d.getFullYear() === new Date().getFullYear() ? "" : p[0] + "年";
+  return year + Number(p[1]) + "月" + Number(p[2]) + "日（" + youbi + "）";
+}
+function renderRecords(){
+  var box = $("recordsList");
+  var list = state.records.filter(function(r){ return filter === "all" || r.type === filter; })
+    .slice().sort(function(a, b){
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return b.created - a.created;
+    });
+  if (!list.length){
+    var msg = filter === "out"
+      ? "つかった きろくは まだ ないよ。<br><b>－ つかった！</b> ボタンから かけるよ。"
+      : "きろくは まだ ないよ。<br><b>＋ もらった！</b> ボタンから はじめよう！";
+    box.innerHTML = '<button type="button" class="empty" id="emptyRec">' + msg + "</button>";
+    $("emptyRec").addEventListener("click", function(){
+      openSheet(filter === "out" ? "out" : "in", null);
+    });
+    return;
+  }
+  box.innerHTML = list.map(function(r){
+    var sub = dateLabel(r.date) + (r.memo ? "　" + r.memo : "");
+    return '<button type="button" class="rec ' + r.type + '" data-rec="' + esc(r.id) + '">' +
+      '<span class="badge">' + (r.type === "in" ? "＋" : "－") + "</span>" +
+      '<span class="r-main"><span class="r-title">' + esc(recTitle(r)) + "</span><br>" +
+      '<span class="r-sub">' + esc(sub) + "</span></span>" +
+      '<span class="r-amt">' + (r.type === "in" ? "＋" : "－") + fmt(r.amount) + "円</span></button>";
+  }).join("");
+  Array.prototype.forEach.call(box.querySelectorAll("[data-rec]"), function(el){
+    el.addEventListener("click", function(){
+      var r = findRec(el.getAttribute("data-rec"));
+      if (r) openSheet(r.type, r.id);
+    });
+  });
+}
+function findRec(id){
+  for (var i = 0; i < state.records.length; i++)
+    if (state.records[i].id === id) return state.records[i];
+  return null;
+}
+function findGoal(id){
+  for (var i = 0; i < state.goals.length; i++)
+    if (state.goals[i].id === id) return state.goals[i];
+  return null;
+}
+
+function renderMonths(){
+  var box = $("monthsList");
+  if (!state.records.length){
+    box.innerHTML = '<p class="note" style="text-align:center;padding:8px 0">きろくを つけると、つきごとの まとめが ここに でるよ。</p>';
+    return;
+  }
+  var map = {};
+  state.records.forEach(function(r){
+    var key = r.date.slice(0, 7);
+    if (!map[key]) map[key] = { tin: 0, tout: 0 };
+    if (r.type === "in") map[key].tin += r.amount; else map[key].tout += r.amount;
+  });
+  var keys = Object.keys(map).sort().reverse();
+  box.innerHTML = keys.map(function(k){
+    var p = k.split("-"), m = map[k], net = m.tin - m.tout;
+    return '<div class="month"><div class="m-name">' + p[0] + "年" + Number(p[1]) + '月</div>' +
+      '<div class="m-vals"><span class="m-in">もらった ＋' + fmt(m.tin) + '円</span>　' +
+      '<span class="m-out">つかった －' + fmt(m.tout) + "円</span><br>" +
+      '<span class="m-net">このつきは ' + (net >= 0 ? "＋" : "－") + fmt(Math.abs(net)) + "円</span></div></div>";
+  }).join("");
+}
+
+/* ---------- bottom sheet ---------- */
+var sheetState = null;
+function closeSheet(){ $("sheetRoot").innerHTML = ""; sheetState = null; }
+function amountField(value){
+  return '<label for="f-amount">いくら？</label><div class="amount-wrap">' +
+    '<input id="f-amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="' +
+    (value ? fmt(value) : "") + '"><span class="yen">円</span></div>';
+}
+function openSheet(mode, editId){
+  var rec = editId && (mode === "in" || mode === "out") ? findRec(editId) : null;
+  var goal = editId && mode === "goal" ? findGoal(editId) : null;
+  sheetState = { mode: mode, editId: editId || null, deleteArmed: false };
+  var title, saveLabel, saveClass, fields = "";
+  if (mode === "in"){
+    title = rec ? "もらった きろくを かえる" : "もらった！";
+    saveLabel = rec ? "かえたよ！" : "きろくする！"; saveClass = "in";
+    fields =
+      '<label for="f-kind">なにで もらった？</label><select id="f-kind">' +
+      KINDS.map(function(k){
+        return '<option value="' + esc(k) + '"' +
+          ((rec ? rec.kind : KINDS[0]) === k ? " selected" : "") + ">" + esc(k) + "</option>";
+      }).join("") + "</select>" +
+      '<label for="f-giver">だれから？（かかなくても OK）</label>' +
+      '<input id="f-giver" type="text" placeholder="れい：おばあちゃん" value="' + esc(rec ? rec.giver : "") + '">' +
+      amountField(rec ? rec.amount : 0) +
+      '<label for="f-date">いつ？</label>' +
+      '<input id="f-date" type="date" value="' + esc(rec ? rec.date : todayStr()) + '">' +
+      '<label for="f-memo">メモ（かかなくても OK）</label>' +
+      '<textarea id="f-memo" placeholder="れい：おてつだいを がんばった">' + esc(rec ? rec.memo : "") + "</textarea>";
+  } else if (mode === "out"){
+    title = rec ? "つかった きろくを かえる" : "つかった！";
+    saveLabel = rec ? "かえたよ！" : "きろくする！"; saveClass = "out";
+    fields =
+      '<label for="f-name">なにを かった？</label>' +
+      '<input id="f-name" type="text" placeholder="れい：マンガ、ジュース" value="' + esc(rec ? rec.name : "") + '">' +
+      amountField(rec ? rec.amount : 0) +
+      '<label for="f-date">いつ？</label>' +
+      '<input id="f-date" type="date" value="' + esc(rec ? rec.date : todayStr()) + '">' +
+      '<label for="f-memo">メモ（かかなくても OK）</label>' +
+      '<textarea id="f-memo" placeholder="れい：ともだちと いっしょに">' + esc(rec ? rec.memo : "") + "</textarea>";
+  } else if (mode === "goal"){
+    title = goal ? "ほしいものを かえる" : "ほしいものを ふやす";
+    saveLabel = goal ? "かえたよ！" : "きめた！"; saveClass = "sun";
+    fields =
+      '<label for="f-name">ほしいものは なに？</label>' +
+      '<input id="f-name" type="text" placeholder="れい：ゲーム、じてんしゃ" value="' + esc(goal ? goal.name : "") + '">' +
+      '<label for="f-amount">いくら いる？</label><div class="amount-wrap">' +
+      '<input id="f-amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="' +
+      (goal ? fmt(goal.amount) : "") + '"><span class="yen">円</span></div>';
+  } else { /* initial */
+    title = "さいしょに もってた おかね";
+    saveLabel = "きめた！"; saveClass = "sun";
+    fields = '<p class="note" style="text-align:center">このアプリを つかい はじめる まえに<br>もってた おかねを かいてね。</p>' +
+      amountField(state.initial);
+  }
+  var showDelete = !!(rec || goal);
+  $("sheetRoot").innerHTML =
+    '<div class="overlay" id="overlay"><div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
+    '<div class="grip"></div><h2>' + esc(title) + "</h2>" + fields +
+    '<div class="err" id="sheetErr" role="alert"></div>' +
+    '<button type="button" class="save ' + saveClass + '" id="sheetSave">' + esc(saveLabel) + "</button>" +
+    '<div class="sub-row"><button type="button" class="cancel" id="sheetCancel">やめる</button>' +
+    (showDelete ? '<button type="button" class="del" id="sheetDelete">けす</button>' : "") +
+    "</div></div></div>";
+  $("overlay").addEventListener("click", function(e){ if (e.target === this) closeSheet(); });
+  $("sheetCancel").addEventListener("click", closeSheet);
+  $("sheetSave").addEventListener("click", saveSheet);
+  var amt = $("f-amount");
+  if (amt) amt.addEventListener("input", function(){
+    var digits = this.value.replace(/[^0-9]/g, "").slice(0, 9);
+    this.value = digits ? fmt(Number(digits)) : "";
+  });
+  if (showDelete) $("sheetDelete").addEventListener("click", deleteFromSheet);
+  var first = $("f-name") || $("f-amount");
+  if (first && !editId) setTimeout(function(){ first.focus(); }, 60);
+}
+function sheetError(msg){ var e = $("sheetErr"); if (e) e.textContent = msg; }
+function readAmount(){
+  var el = $("f-amount");
+  var n = el ? Number(el.value.replace(/[^0-9]/g, "")) : 0;
+  return isFinite(n) ? Math.floor(n) : 0;
+}
+function achievedGoalIds(balance){
+  var ids = {};
+  state.goals.forEach(function(g){ if (balance >= g.amount) ids[g.id] = true; });
+  return ids;
+}
+function saveSheet(){
+  var mode = sheetState.mode, editId = sheetState.editId;
+  var beforeAchieved = achievedGoalIds(totals().balance);
+  if (mode === "initial"){
+    state.initial = readAmount();
+  } else if (mode === "goal"){
+    var gname = $("f-name").value.trim();
+    var gamt = readAmount();
+    if (!gname) return sheetError("ほしいものの なまえを かいてね");
+    if (gamt <= 0) return sheetError("いくら いるか かいてね");
+    if (editId){ var g = findGoal(editId); if (g){ g.name = gname; g.amount = gamt; } }
+    else state.goals.push({ id: uid(), name: gname, amount: gamt, created: Date.now() });
+  } else {
+    var amt = readAmount();
+    var date = $("f-date").value;
+    if (amt <= 0) return sheetError("いくらか かいてね");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return sheetError("ひづけを えらんでね");
+    var data = { type: mode, amount: amt, date: date,
+      memo: $("f-memo").value.trim(),
+      kind: mode === "in" ? $("f-kind").value : "そのほか",
+      giver: mode === "in" ? $("f-giver").value.trim() : "",
+      name: mode === "out" ? $("f-name").value.trim() : "" };
+    if (mode === "out" && !data.name) return sheetError("なにを かったか かいてね");
+    if (editId){
+      var r = findRec(editId);
+      if (r) for (var k in data) r[k] = data[k];
+    } else {
+      data.id = uid(); data.created = Date.now();
+      state.records.push(data);
+    }
+  }
+  save(); closeSheet(); render();
+  var after = achievedGoalIds(totals().balance);
+  var newly = state.goals.some(function(g){ return after[g.id] && !beforeAchieved[g.id]; });
+  if (newly){ confetti(); toast("やったね！ ほしいものに たまったよ！"); }
+  else toast(mode === "in" ? "きろくしたよ！" : mode === "out" ? "きろくしたよ！" : "きめたよ！");
+}
+function deleteFromSheet(){
+  var btn = $("sheetDelete");
+  if (!sheetState.deleteArmed){
+    sheetState.deleteArmed = true;
+    btn.textContent = "ほんとうに けす？";
+    btn.classList.add("armed");
+    return;
+  }
+  if (sheetState.mode === "goal")
+    state.goals = state.goals.filter(function(g){ return g.id !== sheetState.editId; });
+  else
+    state.records = state.records.filter(function(r){ return r.id !== sheetState.editId; });
+  save(); closeSheet(); render(); toast("けしたよ");
+}
+
+/* ---------- toast & confetti ---------- */
+var toastTimer = null;
+function toast(msg){
+  $("toastRoot").innerHTML = '<div class="toast">' + esc(msg) + "</div>";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ $("toastRoot").innerHTML = ""; }, 2600);
+}
+function confetti(){
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var colors = ["#f5a623", "#2fae6e", "#f06a5a", "#3d9bd6", "#ffd34d"];
+  for (var i = 0; i < 40; i++){
+    var el = document.createElement("div");
+    el.className = "confetti";
+    el.style.left = Math.random() * 100 + "vw";
+    el.style.background = colors[i % colors.length];
+    el.style.animationDuration = 1.6 + Math.random() * 1.4 + "s";
+    el.style.animationDelay = Math.random() * 0.35 + "s";
+    document.body.appendChild(el);
+    (function(node){ setTimeout(function(){ node.remove(); }, 3600); })(el);
+  }
+}
+
+/* ---------- export / import ---------- */
+function exportData(){
+  var payload = { app: "okozukai-child", version: 1, exportedAt: new Date().toISOString(),
+    initial: state.initial, records: state.records, goals: state.goals };
+  var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "okozukai-child-" + todayStr().replace(/-/g, "") + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  toast("書き出したよ");
+}
+var pendingImport = null;
+function onImportFile(file){
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try {
+      var parsed = JSON.parse(String(reader.result));
+      var clean = sanitizeData(parsed);
+      if (!parsed || (clean.records.length === 0 && clean.goals.length === 0 && clean.initial === 0
+          && !(parsed.records || parsed.goals || parsed.initial)))
+        throw new Error("empty");
+      pendingImport = clean;
+      $("importConfirm").innerHTML =
+        '<div class="confirm-box">読み込むと、いまの記録はファイルの内容（きろく ' +
+        clean.records.length + "件・ほしいもの " + clean.goals.length +
+        '件）に置き換わります。いいですか？' +
+        '<div class="row"><button type="button" class="yes" id="importYes">置き換える</button>' +
+        '<button type="button" class="no" id="importNo">やめる</button></div></div>';
+      $("importYes").addEventListener("click", function(){
+        state = pendingImport; pendingImport = null;
+        $("importConfirm").innerHTML = "";
+        save(); render(); toast("読み込んだよ");
+      });
+      $("importNo").addEventListener("click", function(){
+        pendingImport = null; $("importConfirm").innerHTML = "";
+      });
+      $("importConfirm").scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch (e) {
+      toast("そのファイルは読み込めなかったよ");
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ---------- home-screen guide ---------- */
+function setupGuide(){
+  var standalone = window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+  if (standalone) return;
+  var ua = navigator.userAgent;
+  var isIOS = /iPhone|iPad|iPod/.test(ua);
+  var isSafari = isIOS && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+  var isChrome = /Chrome|CriOS/.test(ua) && !/Edg/.test(ua);
+  var text;
+  if (isSafari)
+    text = "Safari の下にある共有ボタン（□に↑のマーク）を押して、「ホーム画面に追加」を選ぶと、アプリみたいに使えるよ。";
+  else if (isIOS)
+    text = "Safari でこのページを開いて、共有ボタン（□に↑のマーク）から「ホーム画面に追加」を選ぶと、アプリみたいに使えるよ。";
+  else if (isChrome)
+    text = "Chrome の右上メニュー（⋮）を押して、「インストール」または「ホーム画面に追加」を選ぶと、アプリみたいに使えるよ。";
+  else
+    text = "ブラウザのメニューから「ホーム画面に追加」または「インストール」を選ぶと、アプリみたいに使えるよ。";
+  $("homeGuideText").textContent = text;
+  $("homeGuide").hidden = false;
+}
+
+/* ---------- wire up ---------- */
+$("addInBtn").addEventListener("click", function(){ openSheet("in", null); });
+$("addOutBtn").addEventListener("click", function(){ openSheet("out", null); });
+$("addGoalBtn").addEventListener("click", function(){ openSheet("goal", null); });
+$("initialBtn").addEventListener("click", function(){ openSheet("initial", null); });
+Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function(btn){
+  btn.addEventListener("click", function(){
+    filter = btn.getAttribute("data-filter");
+    Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function(b){
+      b.setAttribute("aria-selected", b === btn ? "true" : "false");
+    });
+    renderRecords();
+  });
+});
+$("exportBtn").addEventListener("click", exportData);
+$("importBtn").addEventListener("click", function(){ $("importFile").click(); });
+$("importFile").addEventListener("change", function(){
+  onImportFile(this.files && this.files[0]);
+  this.value = "";
+});
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && sheetState) closeSheet();
+});
+render();
+setupGuide();
+</script>
+</body>
+</html>
