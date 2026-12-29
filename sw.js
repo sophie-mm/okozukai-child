@@ -3,7 +3,7 @@
    index.html の登録コード（コメント参照）を有効化する。
    ページ本体はネットワーク優先（取れたら最新、ダメならキャッシュ）。 */
 "use strict";
-var CACHE = "okozukai-child-cache-v2";
+var CACHE = "okozukai-child-cache-v3";
 var PRECACHE = [
   "./", "./index.html", "./assets/manifest.webmanifest",
   "./assets/coin.webp", "./assets/apple-touch-icon.png",
